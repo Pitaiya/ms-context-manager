@@ -1,0 +1,8 @@
+schema_version: 1
+id: ms-context-manager
+kind: service
+summary: Mantém a documentação e o contexto dos repositórios do cliente e o grafo de relações entre os serviços.
+stack:
+  - go
+  - chi
+  - postgresql
