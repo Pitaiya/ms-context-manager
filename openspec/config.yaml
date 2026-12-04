@@ -1,0 +1,74 @@
+# Configuração do OpenSpec do ms-context-manager.
+#
+# Só os valores de context, rules e operations chegam ao prompt do agente. Comentários não.
+# Este arquivo RESUME o que a Station e as ADRs decidiram. A fonte de verdade fica lá:
+#   - ecossystem-station: context/knowledge.md, integrations.md, stack-managers.md
+#   - ADR-0001 e ADR-0002 (Confluence, espaço CMED)
+# Quando uma dessas notas mudar, atualize este arquivo junto. Mantenha só o que o agente
+# não deduz lendo o código.
+
+schema: spec-driven
+
+context: |
+  Language: Portuguese (Brazil)
+  All artifacts must be written in Portuguese (Brazil).
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  ms-context-manager (Pitaiya) cuida da documentação e do contexto dos repositórios do
+  cliente e mantém o grafo de relações entre os serviços do cliente.
+
+  Arquivos de contexto: gera e mantém, no repositório do cliente, o service.yaml e os
+  documentos de contexto (Markdown com frontmatter YAML). É o único escritor automatizado
+  desses arquivos e sempre usa o sdk-writer, importado como módulo Go. Entrega as mudanças
+  por Pull Request, pelo ms-integrations.
+
+  Garantias do serviço:
+  - Não altera campo declarado pelo usuário (por exemplo criticality) sem pedido explícito.
+  - Sem mudança no estado, nenhum Pull Request.
+  - Os arquivos são versionados por schema_version.
+
+  Grafo: vem das dependências do service.yaml e dos links dos documentos. Fica no
+  PostgreSQL, com consulta recursiva a poucos saltos, sem banco de grafos. Fornece o grafo
+  e a criticidade (low, medium, high ou critical, declarada ou inferida) aos outros
+  serviços, como o worker-alert-broker e o ms-debt-manager, e os documentos e o grafo ao
+  desktop-app.
+
+  Persistência (ADR-0002): guarda o grafo e dados derivados dos repos, em banco próprio e
+  sem acesso de outros serviços. Os dados são separados por empresa e projeto.
+
+  Stack (ADR-0001 e ADR-0002): Go, Chi, pgx + sqlc (sem ORM), migrações goose em
+  db/migrations/.
+
+  Limites:
+  - Credenciais e chamadas ao GitHub e ao Jira ficam no ms-integrations.
+  - O formato dos arquivos é o dos schemas service-manifest e context-document do repo
+    contracts. Não invente campos.
+  - Pergunte antes de decidir o que a Station marca como em aberto (por exemplo como o
+    serviço lê o repositório do cliente, o que dispara a atualização e a autenticação
+    entre serviços).
+
+  Fontes: repo ecossystem-station (notas em context/) e as ADRs no Confluence (CMED). Em
+  caso de conflito, valem a Station e as ADRs. Se a Station não estiver clonada, peça o
+  caminho à pessoa e não clone sem autorização.
+
+rules:
+  proposal:
+    - Declare o que está fora do escopo.
+    - Se a mudança tocar outro repo ou uma decisão da Station ou de uma ADR, cite a nota ou a ADR e liste o repo afetado em Impact.
+  specs:
+    - Use layout plano em openspec/specs/, com um nível e nomes em kebab-case.
+    - Não reespecifique o sdk-writer (edição de YAML, dono de campo, ChangeSet). Descreva só o que este serviço faz com ele e referencie o SDK.
+    - Todo requisito que leia ou grave dados de um cliente (grafo, criticidade ou documentos) deve ter um cenário de isolamento entre clientes.
+    - Todo requisito que altere arquivos do repositório do cliente deve ter um cenário em que o estado já está correto e nenhum Pull Request é aberto, e outro em que um campo declarado pelo usuário é preservado.
+  design:
+    - Se uma decisão contradisser a ADR-0001 ou a ADR-0002, pare e avise a pessoa. Mudar a stack exige uma nova ADR.
+  tasks:
+    - Quando a mudança alterar interfaces, stack ou dependências do serviço, inclua no mesmo grupo uma tarefa para atualizar service.yaml e docs/.
+
+operations:
+  apply:
+    guidance:
+      - Não faça commit, push nem Pull Request sem pedido da pessoa.
+  archive:
+    guidance:
+      - Antes de arquivar, confirme que service.yaml, docs/ e as notas da Station afetadas foram atualizados.
