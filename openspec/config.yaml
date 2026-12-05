@@ -31,7 +31,7 @@ context: |
   PostgreSQL, com consulta recursiva a poucos saltos, sem banco de grafos. Fornece o grafo
   e a criticidade (low, medium, high ou critical, declarada ou inferida) aos outros
   serviços, como o worker-alert-broker e o ms-debt-manager, e os documentos e o grafo ao
-  desktop-app.
+  app desktop do twig.
 
   Persistência (ADR-0002): guarda o grafo e dados derivados dos repos, em banco próprio e
   sem acesso de outros serviços. Os dados são separados por empresa e projeto.
