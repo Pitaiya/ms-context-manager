@@ -2,7 +2,7 @@
 
 ## Escopo
 
-Cuida da documentação e do contexto dos repositórios do cliente. Gera e mantém, no repositório do cliente, o `service.yaml` e os documentos de contexto (Markdown com frontmatter YAML), e mantém o grafo de relações entre os serviços do cliente. Fornece o grafo e a criticidade aos outros serviços e os documentos e o grafo ao `desktop-app`.
+Cuida da documentação e do contexto dos repositórios do cliente. Gera e mantém, no repositório do cliente, o `service.yaml` e os documentos de contexto (Markdown com frontmatter YAML), e mantém o grafo de relações entre os serviços do cliente. Fornece o grafo e a criticidade aos outros serviços e os documentos e o grafo ao app desktop do `twig`.
 
 ## Decisões
 
